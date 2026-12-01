@@ -11,7 +11,7 @@ domain_name                                       = "dvs.account.gov.uk"
 
 # Stack version pinning
 pipeline_stack_version                = "v2.121.1"
-vpc_stack_version                     = "v4.0.1"
+vpc_stack_version                     = "v4.1.1"
 transit_gateway_role_stack_version    = "v2.0.2"
 build_notification_stack_version      = "v2.10.0"
 api_gateway_logs_stack_version        = "v1.0.11"
