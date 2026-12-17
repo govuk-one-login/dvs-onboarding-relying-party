@@ -144,7 +144,15 @@ export const createPage = (content: string): string => `
   </html>
 `;
 
-export const errorPage = createPage(`
+export const errorPage = (clientSessionId: string): string =>
+  createPage(`
+  <h1 class="govuk-heading-l">Verification failed</h1>
+  <p class="govuk-body">Please share the details below with the DVS Onboarding Manager through your DVS Hub case so we can investigate.</p>
+  <p class="govuk-body">Session ID: <strong style="word-break: break-all">${clientSessionId}</strong>
+`);
+
+export const errorPageNoSession = (): string =>
+  createPage(`
   <h1 class="govuk-heading-l">Sorry, there is a problem with the service</h1>
   <p class="govuk-body">Try again later.</p>
 `);
