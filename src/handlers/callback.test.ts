@@ -46,6 +46,7 @@ const mockedMakeTokenRequest = vi.mocked(makeTokenRequest);
 const mockedFetchUserInfo = vi.mocked(fetchUserInfo);
 const mockedVerifyCoreIdentity = vi.mocked(verifyCoreIdentity);
 const mockedSaveResult = vi.mocked(saveResult);
+const clientSessionId = "test-client-session-id";
 const validTokenResponse = {
   access_token: "test-access-token",
   token_type: "bearer",
@@ -55,7 +56,7 @@ const validTokenResponse = {
     aud: "test-aud",
     iat: 12345670,
     exp: 12345678,
-    sid: "test-client-session-id",
+    sid: clientSessionId,
   }),
   expiresIn: () => 12345678,
 } as unknown as oauth.TokenEndpointResponse & TokenEndpointResponseHelpers;
@@ -94,7 +95,7 @@ describe("Callback handler tests", () => {
       httpMethod: "GET",
       path: "/callback",
       headers: {
-        cookie: "state=test-state",
+        cookie: `state=test-state; gs=test-session-id.${clientSessionId}`,
       },
       queryStringParameters: {
         state: "test-state",
@@ -105,17 +106,20 @@ describe("Callback handler tests", () => {
     const response = await handler(event, {} as Context, () => {});
 
     expect(response.statusCode).toBe(400);
+    expect(response.body).toContain("Verification failed");
     expect(response.body).toContain(
-      "Sorry, there is a problem with the service"
+      "Please share the details below with the DVS Onboarding Manager through your DVS Hub case so we can investigate"
+    );
+    expect(response.body).toContain(
+      `Session ID: <strong style="word-break: break-all">${clientSessionId}</strong>`
     );
   });
-
-  it("should return 400 if state in cookies does not match state in query parameters", async () => {
+  it("should return 400 if no session cookie found", async () => {
     const event = {
       httpMethod: "GET",
       path: "/callback",
       headers: {
-        cookie: "state=test-state",
+        cookie: `state=test-state`,
       },
       queryStringParameters: {
         state: "invalid-state",
@@ -126,7 +130,30 @@ describe("Callback handler tests", () => {
 
     expect(response.statusCode).toBe(400);
     expect(response.body).toContain(
-      `Sorry, there is a problem with the service`
+      "Sorry, there is a problem with the service"
+    );
+  });
+  it("should return 400 if state in cookies does not match state in query parameters", async () => {
+    const event = {
+      httpMethod: "GET",
+      path: "/callback",
+      headers: {
+        cookie: `state=test-state; gs=test-session-id.${clientSessionId}`,
+      },
+      queryStringParameters: {
+        state: "invalid-state",
+      },
+    } as unknown as APIGatewayProxyEvent;
+
+    const response = await handler(event, {} as Context, () => {});
+
+    expect(response.statusCode).toBe(400);
+    expect(response.body).toContain("Verification failed");
+    expect(response.body).toContain(
+      "Please share the details below with the DVS Onboarding Manager through your DVS Hub case so we can investigate"
+    );
+    expect(response.body).toContain(
+      `Session ID: <strong style="word-break: break-all">${clientSessionId}</strong>`
     );
   });
 
@@ -138,7 +165,7 @@ describe("Callback handler tests", () => {
       httpMethod: "GET",
       path: "/callback",
       headers: {
-        cookie: "state=test-state",
+        cookie: `state=test-state; gs=test-session-id.${clientSessionId}`,
       },
       queryStringParameters: {
         state: "test-state",
@@ -148,21 +175,25 @@ describe("Callback handler tests", () => {
     const response = await handler(event, {} as Context, () => {});
 
     expect(response.statusCode).toBe(400);
+    expect(response.body).toContain("Verification failed");
     expect(response.body).toContain(
-      "Sorry, there is a problem with the service"
+      "Please share the details below with the DVS Onboarding Manager through your DVS Hub case so we can investigate"
+    );
+    expect(response.body).toContain(
+      `Session ID: <strong style="word-break: break-all">${clientSessionId}</strong>`
     );
   });
 
   it("should return 400 if subject not present in token response", async () => {
     mockedMakeTokenRequest.mockResolvedValue({
       claims: () =>
-        ({ sid: "test-client-session-id" }) as Record<string, oauth.JsonValue>,
+        ({ sid: clientSessionId }) as Record<string, oauth.JsonValue>,
     } as oauth.TokenEndpointResponse & TokenEndpointResponseHelpers);
     const event = {
       httpMethod: "GET",
       path: "/callback",
       headers: {
-        cookie: "state=test-state",
+        cookie: `state=test-state; gs=test-session-id.${clientSessionId}`,
       },
       queryStringParameters: {
         state: "test-state",
@@ -172,8 +203,12 @@ describe("Callback handler tests", () => {
     const response = await handler(event, {} as Context, () => {});
 
     expect(response.statusCode).toBe(400);
+    expect(response.body).toContain("Verification failed");
     expect(response.body).toContain(
-      "Sorry, there is a problem with the service"
+      "Please share the details below with the DVS Onboarding Manager through your DVS Hub case so we can investigate"
+    );
+    expect(response.body).toContain(
+      `Session ID: <strong style="word-break: break-all">${clientSessionId}</strong>`
     );
   });
 
@@ -187,7 +222,7 @@ describe("Callback handler tests", () => {
       httpMethod: "GET",
       path: "/callback",
       headers: {
-        cookie: "state=test-state",
+        cookie: `state=test-state; gs=test-session-id.${clientSessionId}`,
       },
       queryStringParameters: {
         state: "test-state",
@@ -197,8 +232,12 @@ describe("Callback handler tests", () => {
     const response = await handler(event, {} as Context, () => {});
 
     expect(response.statusCode).toBe(400);
+    expect(response.body).toContain("Verification failed");
     expect(response.body).toContain(
-      "Sorry, there is a problem with the service"
+      "Please share the details below with the DVS Onboarding Manager through your DVS Hub case so we can investigate"
+    );
+    expect(response.body).toContain(
+      `Session ID: <strong style="word-break: break-all">${clientSessionId}</strong>`
     );
   });
 
@@ -211,7 +250,7 @@ describe("Callback handler tests", () => {
       httpMethod: "GET",
       path: "/callback",
       headers: {
-        cookie: "state=test-state",
+        cookie: `state=test-state; gs=test-session-id.${clientSessionId}`,
       },
       queryStringParameters: {
         state: "test-state",
@@ -221,8 +260,12 @@ describe("Callback handler tests", () => {
     const response = await handler(event, {} as Context, () => {});
 
     expect(response.statusCode).toBe(400);
+    expect(response.body).toContain("Verification failed");
     expect(response.body).toContain(
-      "Sorry, there is a problem with the service"
+      "Please share the details below with the DVS Onboarding Manager through your DVS Hub case so we can investigate"
+    );
+    expect(response.body).toContain(
+      `Session ID: <strong style="word-break: break-all">${clientSessionId}</strong>`
     );
     expect(mockedSaveResult).not.toHaveBeenCalled();
   });
@@ -252,7 +295,7 @@ describe("Callback handler tests", () => {
         httpMethod: "GET",
         path: "/callback",
         headers: {
-          cookie: "state=test-state",
+          cookie: `state=test-state; gs=test-session-id.${clientSessionId}`,
         },
         queryStringParameters: {
           state: "test-state",
@@ -279,7 +322,7 @@ describe("Callback handler tests", () => {
       httpMethod: "GET",
       path: "/callback",
       headers: {
-        cookie: "state=test-state",
+        cookie: `state=test-state; gs=test-session-id.${clientSessionId}`,
       },
       queryStringParameters: {
         state: "test-state",
@@ -323,8 +366,12 @@ describe("Callback handler tests", () => {
       const response = await handler(event, {} as Context, () => {});
 
       expect(response.statusCode).toBe(400);
+      expect(response.body).toContain("Verification failed");
       expect(response.body).toContain(
-        "Sorry, there is a problem with the service"
+        "Please share the details below with the DVS Onboarding Manager through your DVS Hub case so we can investigate"
+      );
+      expect(response.body).toContain(
+        `Session ID: <strong style="word-break: break-all">${clientSessionId}</strong>`
       );
       expect(mockedVerifyCoreIdentity).not.toHaveBeenCalled();
     });
@@ -340,8 +387,12 @@ describe("Callback handler tests", () => {
       const response = await handler(event, {} as Context, () => {});
 
       expect(response.statusCode).toBe(400);
+      expect(response.body).toContain("Verification failed");
       expect(response.body).toContain(
-        "Sorry, there is a problem with the service"
+        "Please share the details below with the DVS Onboarding Manager through your DVS Hub case so we can investigate"
+      );
+      expect(response.body).toContain(
+        `Session ID: <strong style="word-break: break-all">${clientSessionId}</strong>`
       );
     });
   });
