@@ -15,7 +15,6 @@ dist/
 
 # Terraform outputs
 infra/.terraform
-infra/.terraform.lock.hcl
 
 # Additional ignores
 .idea
