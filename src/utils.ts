@@ -13,6 +13,20 @@ export const renderResponse = (
   };
 };
 
+export const getClientSessionId = (
+  cookies: Record<string, string>
+): string | undefined => {
+  const sessionCookie = cookies["gs"];
+  if (
+    !sessionCookie ||
+    sessionCookie.indexOf(".") === -1 ||
+    !sessionCookie.split(".")[1]
+  ) {
+    return undefined;
+  }
+  return sessionCookie.split(".")[1];
+};
+
 export const parseCookies = (
   request: APIGatewayProxyEvent
 ): Record<string, string> => {
